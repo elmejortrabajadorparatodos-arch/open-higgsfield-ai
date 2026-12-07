@@ -1,0 +1,2 @@
+# Netlify: proxy Muapi API calls through this site to avoid CORS (status 200 = proxy, not redirect)
+/api/*  https://api.muapi.ai/api/:splat  200

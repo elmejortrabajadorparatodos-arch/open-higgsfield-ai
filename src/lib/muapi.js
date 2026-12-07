@@ -2,8 +2,11 @@ import { getModelById, getVideoModelById } from './models.js';
 
 export class MuapiClient {
     constructor() {
-        // Ideally user provides this in settings
-        this.baseUrl = import.meta.env.DEV ? '' : 'https://api.muapi.ai';
+        // Requests go to same-origin `/api/...` by default. In dev, the Vite proxy
+        // forwards them to api.muapi.ai; in production, the host's rewrite rules
+        // (vercel.json / public/_redirects) do the same, which avoids CORS errors.
+        // Set VITE_MUAPI_BASE_URL to call a different proxy or the API directly.
+        this.baseUrl = (import.meta.env.VITE_MUAPI_BASE_URL || '').replace(/\/$/, '');
     }
 
     getKey() {
