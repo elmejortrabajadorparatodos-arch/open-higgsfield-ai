@@ -65,6 +65,16 @@ npm run build
 npm run preview
 ```
 
+`npm run preview` uses the same `/api` proxy as the dev server, so generation works when testing the build locally.
+
+### Deploying
+
+The browser can't call `api.muapi.ai` directly (CORS), so the app sends requests to `/api/...` on its own domain and the host forwards them to Muapi. Your API key stays in the browser (localStorage) and is only sent in the `x-api-key` header; nothing is stored on the server.
+
+- **Vercel** — import the repo (framework: Vite). `vercel.json` already rewrites `/api/*` to `https://api.muapi.ai/api/*`.
+- **Netlify** — build command `npm run build`, publish directory `dist`. `public/_redirects` is copied into `dist` and proxies `/api/*` to Muapi.
+- **Other hosts / static hosting** — add an equivalent reverse-proxy rule for `/api/*`, or point the app at your own proxy at build time with `VITE_MUAPI_BASE_URL=https://your-proxy.example.com npm run build`.
+
 ## 🏗️ Architecture
 
 ```
@@ -95,7 +105,7 @@ The app communicates with [Muapi.ai](https://muapi.ai) using a two-step pattern:
 1. **Submit** — `POST /api/v1/{model-endpoint}` with prompt and parameters
 2. **Poll** — `GET /api/v1/predictions/{request_id}/result` until status is `completed`
 
-Authentication uses the `x-api-key` header. During development, a Vite proxy handles CORS by routing `/api` requests to `https://api.muapi.ai`.
+Authentication uses the `x-api-key` header. To avoid CORS, the app always calls same-origin `/api/...`: the Vite proxy handles this in `dev`/`preview`, and `vercel.json` or `public/_redirects` handle it in production (see [Deploying](#deploying)).
 
 ## 🎨 Supported Models
 
